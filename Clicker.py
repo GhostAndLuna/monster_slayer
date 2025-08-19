@@ -92,6 +92,7 @@ class RightSideMenu:
     def update(self):
         self.text ="Damage: "+str(DAMAGE)+"\nDPS: "+str(DPS)+"\n\nMonsters killed: "+str(MONSTERKILLED) +"\n\nMoney: "+str(MONEY)+""
         self.draw(screen)
+
 class HealthBar:
     def __init__(self, x, y, width, height, max_health):
         self.rect = pygame.Rect(x, y, width, height)
