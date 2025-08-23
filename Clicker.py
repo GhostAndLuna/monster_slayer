@@ -2,30 +2,11 @@ import pygame
 import sys
 import random
 import os
+
+import game_setting as gs
+
 # Initialize Pygame
 pygame.init()
-
-# Set up some constants
-WIDTH, HEIGHT = 1080, 600
-WHITE = (255, 255, 255)
-RED = (255, 0, 0)
-GREEN = (0, 255, 0)
-BLACK = (0, 0, 0)
-GREY = (128, 128, 128)
-
-DAMAGE = 1
-DPS = 0
-
-MONSTERKILLED = 0
-
-MONEY = 0
-
-UPGRADECOST = 10
-DPSUPGRADECOST = 100
-
-CURRENTLEVEL = 1
-
-MENUTEXT = "Damage: "+str(DAMAGE)+"\nDPS: "+str(DPS)+"\n\nMonsters killed: "+str(MONSTERKILLED) +"\n\nMoney: "+str(MONEY)+""
 
 
 # Create sprite class
@@ -50,8 +31,8 @@ class Monster():
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
-        self.HEALTH = 10 * CURRENTLEVEL + random.randint(1, 15)
-        self.Healthbar = HealthBar(WIDTH/3-100, HEIGHT - 100, 200, 35, self.HEALTH)
+        self.HEALTH = 10 * gs.CURRENTLEVEL + random.randint(1, 15)
+        self.Healthbar = HealthBar(gs.WIDTH/3-100, gs.HEIGHT - 100, 200, 35, self.HEALTH)
         self.isMonsterDead = False
         self.sprite = MonsterSprite()
 
@@ -70,27 +51,27 @@ class Monster():
             self.Healthbar.update(self.HEALTH)          
 class RightSideMenu:
     def __init__(self,font_size=24):
-        self.x = WIDTH - 200
+        self.x = gs.WIDTH - 200
         self.y = 0
         self.width = 200
-        self.height = HEIGHT
-        self.text = MENUTEXT
+        self.height = gs.HEIGHT
+        self.text = gs.MENUTEXT
         self.font = pygame.font.Font(None, font_size)
     
     def draw(self, screen,):
         pygame.draw.rect(screen, (0, 0, 0), (self.x, self.y, self.width, self.height))
-        pygame.draw.rect(screen, WHITE, (self.x, self.y, self.width, self.height),2)
+        pygame.draw.rect(screen, gs.WHITE, (self.x, self.y, self.width, self.height),2)
         lines = self.text.split("\n")
         y = 10
         # Draw each line of text
         for line in lines:
-            
-            text_surface = self.font.render(line, True, WHITE)
+
+            text_surface = self.font.render(line, True, gs.WHITE)
             screen.blit(text_surface, (self.x + 10, y))
             y += self.font.size(line)[1] + 10
 
     def update(self):
-        self.text ="Damage: "+str(DAMAGE)+"\nDPS: "+str(DPS)+"\n\nMonsters killed: "+str(MONSTERKILLED) +"\n\nMoney: "+str(MONEY)+""
+        self.text ="Damage: "+str(gs.DAMAGE)+"\nDPS: "+str(gs.DPS)+"\n\nMonsters killed: "+str(gs.MONSTERKILLED) +"\n\nMoney: "+str(gs.MONEY)+""
         self.draw(screen)
 
 class HealthBar:
@@ -104,13 +85,13 @@ class HealthBar:
         health_width = int(self.rect.width * (self.current_health / self.max_health))
 
         # Draw the health bar
-        pygame.draw.rect(screen, GREEN, (self.rect.x, self.rect.y, health_width, self.rect.height))
+        pygame.draw.rect(screen, gs.GREEN, (self.rect.x, self.rect.y, health_width, self.rect.height))
 
         # Draw a red border around the health bar
-        pygame.draw.rect(screen, RED, self.rect, 2)
+        pygame.draw.rect(screen, gs.RED, self.rect, 2)
 
         font = pygame.font.Font(None, 36)
-        text = font.render(str(self.current_health)+"/"+str(self.max_health), True, GREY)
+        text = font.render(str(self.current_health)+"/"+str(self.max_health), True, gs.GREY)
         screen.blit(text, (self.rect.x + 70, self.rect.y + 7))
 
 
@@ -124,9 +105,9 @@ class Button:
 
     def draw(self, screen):
         pygame.draw.rect(screen, self.color, self.rect)
-        pygame.draw.rect(screen, WHITE, self.rect,2)
+        pygame.draw.rect(screen, gs.WHITE, self.rect,2)
         font = pygame.font.Font(None, 24)
-        text = font.render(self.text, True, WHITE)
+        text = font.render(self.text, True, gs.WHITE)
         screen.blit(text, (self.rect.x + 10, self.rect.y + 10))
 
     def is_clicked(self, mouse_pos):
@@ -140,38 +121,31 @@ class Button:
 
 #FUNCTIONS -------------------------------------------------------------------------------------
 def MonsterLoot():
-    global MONSTERKILLED
-    MONSTERKILLED += 1
-    global MONEY
+    gs.MONSTERKILLED += 1
     # Calculate the reward based on the CURRENTLEVEL variable
-    reward = int(10 * CURRENTLEVEL ** 1.6)  # adjust the formula to your liking
+    reward = int(10 * gs.CURRENTLEVEL ** 1.6)  # adjust the formula to your liking
 
     # Calculate the money earned
-    MONEY += random.randint(1, reward) * CURRENTLEVEL
+    gs.MONEY += random.randint(1, reward) * gs.CURRENTLEVEL
 
 def gamerules():
-    global MONSTERKILLED
-    if MONSTERKILLED % 10 == 0:
-        global CURRENTLEVEL
-        CURRENTLEVEL += 1
+    if gs.MONSTERKILLED % 10 == 0:
+        gs.CURRENTLEVEL += 1
+      
 
 def BuyDamageUpgrade():
-    global MONEY, UPGRADECOST, DAMAGE
-    
-    if MONEY >= UPGRADECOST:
-        MONEY -= UPGRADECOST
-        UPGRADECOST = round(UPGRADECOST*1.5)
-        DAMAGE += 1
+    if gs.MONEY >= gs.UPGRADECOST:
+        gs.MONEY -= gs.UPGRADECOST
+        gs.UPGRADECOST = round(gs.UPGRADECOST*1.5)
+        gs.DAMAGE += 1
     else:
         print("Not enough money")
 
 def BuyDPSUpgrade():
-    global MONEY, DPSUPGRADECOST, DPS
-    
-    if MONEY >= DPSUPGRADECOST:
-        MONEY -= DPSUPGRADECOST
-        DPSUPGRADECOST = round(DPSUPGRADECOST*2)
-        DPS += 1
+    if gs.MONEY >= gs.DPSUPGRADECOST:
+        gs.MONEY -= gs.DPSUPGRADECOST
+        gs.DPSUPGRADECOST = round(gs.DPSUPGRADECOST*2)
+        gs.DPS += 1
     else:
         print("Not enough money")
 
@@ -179,25 +153,25 @@ def getRandMonsterSprites():
     images = []
     match (random.randint(1, 2)):
         case 1:   
-            for file in os.listdir('Z:\\Cours_Soutien_Informatique\\Programation\\Python_Project\\Game\\monsterSprite\\monster1'):
+            for file in os.listdir('monsterSprite/monster1'):
                 if file.endswith('.png'):
-                    images.append(pygame.transform.scale(pygame.image.load('Z:\\Cours_Soutien_Informatique\\Programation\\Python_Project\\Game\\monsterSprite\monster1\\' + file), (200, 200)))
+                    images.append(pygame.transform.scale(pygame.image.load('monsterSprite\\monster1\\' + file), (200, 200)))
             return images
         case 2:
-            for file in os.listdir('Z:\\Cours_Soutien_Informatique\\Programation\\Python_Project\\Game\\monsterSprite\\monster2'):
+            for file in os.listdir('monsterSprite/monster2'):
                 if file.endswith('.png'):
-                    images.append(pygame.transform.scale(pygame.image.load('Z:\\Cours_Soutien_Informatique\\Programation\\Python_Project\\Game\\monsterSprite\monster2\\' + file), (200, 200)))
+                    images.append(pygame.transform.scale(pygame.image.load('monsterSprite\\monster2\\' + file), (200, 200)))
             return images
 
 #-----------------------------------------------------------------------------------------------
 # Set up the display
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
+screen = pygame.display.set_mode((gs.WIDTH, gs.HEIGHT))
 
 
 # Create a button instance
-btn_upgrade = Button(WIDTH/3-200, HEIGHT-50, 200, 50, "Upgrade:"+str(UPGRADECOST)+"$", (0, 0, 0))
-btn_attack = Button(WIDTH/3, HEIGHT-50, 200, 50, "Attack", (0, 0, 0))
-btn_upgrade_dps = Button(WIDTH/3+200, HEIGHT-50, 250, 50, "Upgrade DPS :"+str(DPSUPGRADECOST)+"$", (0, 0, 0))
+btn_upgrade = Button(gs.WIDTH/3-200, gs.HEIGHT-50, 200, 50, "Upgrade:"+str(gs.UPGRADECOST)+"$", (0, 0, 0))
+btn_attack = Button(gs.WIDTH/3, gs.HEIGHT-50, 200, 50, "Attack", (0, 0, 0))
+btn_upgrade_dps = Button(gs.WIDTH/3+200, gs.HEIGHT-50, 250, 50, "Upgrade DPS :"+str(gs.DPSUPGRADECOST)+"$", (0, 0, 0))
 
 menu = RightSideMenu()
 
@@ -217,15 +191,15 @@ while True:
             if btn_upgrade.is_clicked(event.pos):
                 print("Button Upgrade clicked!")
                 BuyDamageUpgrade()
-                btn_upgrade.update("Upgrade:"+str(UPGRADECOST)+"$")
-                menu.update()       
+                btn_upgrade.update("Upgrade:"+str(gs.UPGRADECOST)+"$")
+                menu.update()
             elif btn_attack.is_clicked(event.pos):
                 print("Button Damage clicked!")
-                current_monster.take_damage(DAMAGE)
+                current_monster.take_damage(gs.DAMAGE)
             elif btn_upgrade_dps.is_clicked(event.pos):
                 print("Button Upgrade DPS clicked!")
                 BuyDPSUpgrade()
-                btn_upgrade_dps.update("Upgrade DPS :"+str(DPSUPGRADECOST)+"$")
+                btn_upgrade_dps.update("Upgrade DPS :"+str(gs.DPSUPGRADECOST)+"$")
                 menu.update()
 
     # Check if the current monster is dead
@@ -242,18 +216,18 @@ while True:
     screen.fill((0, 0, 0))
 
     #Draw Backgroud
-    screen.blit(pygame.transform.scale(pygame.image.load('Z:\\Cours_Soutien_Informatique\\Programation\\Python_Project\\Game\\background\\background1.png'), (WIDTH, HEIGHT)), (0, 0))
-    
+    screen.blit(pygame.transform.scale(pygame.image.load('background\\background1.png'), (gs.WIDTH, gs.HEIGHT)), (0, 0))
+
     btn_upgrade.draw(screen)
     btn_attack.draw(screen)
     btn_upgrade_dps.draw(screen)
     menu.draw(screen)
 
     if current_monster != None:
-        current_monster.take_dps_damage(DPS)
+        current_monster.take_dps_damage(gs.DPS)
         current_monster.Healthbar.draw(screen)
         current_monster.sprite.update()
-        screen.blit(current_monster.sprite.image, (WIDTH/3-150, HEIGHT/2 -120))
+        screen.blit(current_monster.sprite.image, (gs.WIDTH/3-150, gs.HEIGHT/2 -120))
 
     # Update the display
     pygame.display.flip()
